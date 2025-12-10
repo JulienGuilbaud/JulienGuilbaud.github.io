@@ -3,251 +3,336 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tableau de Bord - Vue d'Ensemble des Graphiques</title>
-    <!-- Chosen Palette: Professional & Calm (Slate, Sky, Emerald, Amber, Violet, Rose) -->
-    <!-- Application Structure Plan: A comprehensive single-page dashboard. The structure begins with high-level KPIs for an immediate summary. Below, a 2x2 grid layout organizes the key visualizations for simultaneous analysis: a line chart for trends, a donut chart for category contributions (which acts as a filter), and a stacked bar chart for monthly revenue composition. The detailed data table remains at the bottom. This consolidated structure allows for a holistic view of the business forecasts, enabling comparison across different visual formats without scrolling or navigation, which is ideal for strategic analysis. -->
-    <!-- Visualization & Content Choices: 
-        - Report Info: KPIs (Total Revenue, Best Month, Top Category). -> Goal: Inform -> Viz/Presentation: KPI Cards. -> Interaction: Dynamic updates on filter. -> Justification: Quick, scannable summary. -> Library/Method: Vanilla JS.
-        - Report Info: Monthly sales forecasts across categories. -> Goal: Compare Trends -> Viz/Presentation: Multi-Line Chart. -> Interaction: Filterable by donut chart clicks. -> Justification: Shows performance over time. -> Library/Method: Chart.js (Canvas).
-        - Report Info: Annual revenue contribution per category. -> Goal: Compare Proportions -> Viz/Presentation: Donut Chart. -> Interaction: Acts as the primary filter control. -> Justification: Clarifies the weight of each category. -> Library/Method: Chart.js (Canvas).
-        - Report Info: Monthly revenue composition. -> Goal: Organize/Compare -> Viz/Presentation: Stacked Bar Chart. -> Interaction: Updates based on donut chart filter. -> Justification: Shows how different categories contribute to each month's total. -> Library/Method: Chart.js (Canvas).
-        - Report Info: Full data table. -> Goal: Inform -> Viz/Presentation: HTML Table. -> Interaction: Static. -> Justification: Provides granular data access. -> Library/Method: HTML/Tailwind.
-    -->
-    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <title>CV - Julien GUILBAUD</title>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-        body { font-family: 'Inter', sans-serif; }
-        .chart-container { position: relative; width: 100%; height: 28rem; max-height: 60vh; }
-        .kpi-card { transition: all 0.3s ease-in-out; }
-        .kpi-card:hover { transform: translateY(-5px); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05); }
-    </style>
-</head>
-<body class="bg-slate-50 text-slate-800">
-
-    <div class="container mx-auto p-4 md:p-8">
-        <header class="mb-8">
-            <h1 class="text-4xl font-extrabold text-slate-900 tracking-tight">Vue d'Ensemble des Graphiques</h1>
-            <p class="mt-2 text-lg text-slate-600">Analyse consolidée des prévisions de Septembre 2025 à Septembre 2026.</p>
-        </header>
-
-        <main class="space-y-8">
-            <section id="kpi-section" class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div class="kpi-card bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-                    <h2 class="text-sm font-medium text-slate-500">Revenu Annuel Total Projeté</h2>
-                    <p id="total-revenue" class="text-4xl font-bold text-slate-900 mt-2">Chargement...</p>
-                </div>
-                <div class="kpi-card bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-                    <h2 class="text-sm font-medium text-slate-500">Mois le Plus Performant</h2>
-                    <p id="best-month" class="text-4xl font-bold text-slate-900 mt-2">Chargement...</p>
-                </div>
-                <div class="kpi-card bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-                    <h2 class="text-sm font-medium text-slate-500">Catégorie Principale</h2>
-                    <p id="top-category" class="text-4xl font-bold text-slate-900 mt-2">Chargement...</p>
-                </div>
-            </section>
-            
-            <section class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-                    <h2 id="main-chart-title" class="text-xl font-bold text-slate-900 mb-4">Évolution des Revenus Mensuels</h2>
-                    <div class="chart-container">
-                        <canvas id="mainSalesChart"></canvas>
-                    </div>
-                </div>
-
-                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-                    <h2 class="text-xl font-bold text-slate-900 mb-4">Répartition par Catégorie</h2>
-                     <p class="text-sm text-slate-500 mb-4">Cliquez pour filtrer le tableau de bord.</p>
-                    <div class="chart-container">
-                        <canvas id="categoryDonutChart"></canvas>
-                    </div>
-                </div>
-                
-                <div class="lg:col-span-2 bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-                    <h2 id="stacked-bar-title" class="text-xl font-bold text-slate-900 mb-4">Composition des Revenus Mensuels</h2>
-                    <div class="chart-container">
-                        <canvas id="stackedBarChart"></canvas>
-                    </div>
-                </div>
-            </section>
-
-            <section class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-                <h2 class="text-xl font-bold text-slate-900 mb-4">Détail des Prévisions Mensuelles</h2>
-                <div class="overflow-x-auto">
-                    <table class="w-full text-sm text-left text-slate-500">
-                        <thead class="text-xs text-slate-700 uppercase bg-slate-100" id="table-head">
-                        </thead>
-                        <tbody id="table-body" class="divide-y divide-slate-200">
-                        </tbody>
-                        <tfoot id="table-foot" class="font-semibold text-slate-800 bg-slate-100">
-                        </tfoot>
-                    </table>
-                </div>
-            </section>
-        </main>
-
-        <footer class="text-center mt-12 text-sm text-slate-500">
-            <p>Rapport généré le <span id="report-date"></span>.</p>
-        </footer>
-    </div>
-
-<script>
-    const salesData = {
-        labels: ["Sept. 2025", "Oct. 2025", "Nov. 2025", "Déc. 2025", "Janv. 2026", "Fév. 2026", "Mars 2026", "Avril 2026", "Mai 2026", "Juin 2026", "Juil. 2026", "Août 2026"],
-        categories: [
-            { name: "Pièces d'Occasion", data: [64500, 77000, 85500, 135500, 161000, 161000, 118500, 74000, 65500, 58500, 78000, 67000], color: 'rgb(59, 130, 246)' },
-            { name: "Pièces Neuves", data: [20000, 45000, 48000, 51000, 60000, 85000, 58000, 42000, 55000, 32000, 40000, 41000], color: 'rgb(16, 185, 129)' },
-            { name: "Véhicules Chinois", data: [22700, 12700, 13500, 37200, 9900, 9300, 29500, 108000, 100500, 75000, 59200, 49500], color: 'rgb(168, 85, 247)' },
-            { name: "Véhicules d'Occasion", data: [11000, 12000, 19000, 18000, 14000, 32000, 25000, 11500, 5000, 11000, 6000, 11000], color: 'rgb(234, 179, 8)' },
-            { name: "Pièces Chinoises", data: [5510, 3390, 3570, 6500, 2730, 1040, 2200, 6920, 8550, 7930, 10500, 9350], color: 'rgb(244, 63, 94)' },
-            { name: "Commissions U-Haul", data: [4500, 2200, 1800, 1200, 1000, 1300, 2000, 2800, 3800, 5000, 6500, 6200], color: 'rgb(239, 68, 68)' }
-        ]
-    };
-
-    const nextMonthData = {
-        "Pièces d'Occasion": 65500,
-        "Pièces Neuves": 22000,
-        "Véhicules Chinois": 22200,
-        "Véhicules d'Occasion": 11500,
-        "Pièces Chinoises": 5780,
-        "Commissions U-Haul": 4800,
-    };
-
-    let mainSalesChart, categoryDonutChart, stackedBarChart;
-    let activeCategoryIndex = -1;
-
-    const formatCurrency = (value) => new Intl.NumberFormat('fr-CA', { style: 'currency', currency: 'CAD', maximumFractionDigits: 0 }).format(value);
-
-    function calculateTotals() {
-        salesData.categories.forEach(cat => {
-            cat.total = cat.data.reduce((sum, val) => sum + val, 0);
-        });
-        salesData.monthlyTotals = salesData.labels.map((_, i) => salesData.categories.reduce((sum, cat) => sum + cat.data[i], 0));
-        salesData.totalRevenue = salesData.monthlyTotals.reduce((sum, val) => sum + val, 0);
-        const maxMonthValue = Math.max(...salesData.monthlyTotals);
-        salesData.bestMonthIndex = salesData.monthlyTotals.indexOf(maxMonthValue);
-        const topCategory = salesData.categories.reduce((prev, current) => (prev.total > current.total) ? prev : current);
-        salesData.topCategoryIndex = salesData.categories.indexOf(topCategory);
-    }
-    
-    function populateTable() {
-        const tableHead = document.getElementById('table-head');
-        const tableBody = document.getElementById('table-body');
-        const tableFoot = document.getElementById('table-foot');
-        let headHTML = '<tr><th scope="col" class="px-6 py-3">Catégorie de Revenus</th>';
-        salesData.labels.forEach(label => headHTML += `<th scope="col" class="px-6 py-3 text-right">${label.replace('.','')}</th>`);
-        headHTML += `<th scope="col" class="px-6 py-3 text-right">Sept. 2026</th><th scope="col" class="px-6 py-3 text-right font-bold">Total Annuel</th></tr>`;
-        tableHead.innerHTML = headHTML;
-        let bodyHTML = '';
-        salesData.categories.forEach(cat => {
-            bodyHTML += `<tr class="bg-white hover:bg-slate-50"><th scope="row" class="px-6 py-4 font-medium text-slate-900 whitespace-nowrap">${cat.name}</th>`;
-            cat.data.forEach(val => bodyHTML += `<td class="px-6 py-4 text-right">${formatCurrency(val)}</td>`);
-            bodyHTML += `<td class="px-6 py-4 text-right">${formatCurrency(nextMonthData[cat.name])}</td><td class="px-6 py-4 text-right font-semibold">${formatCurrency(cat.total)}</td></tr>`;
-        });
-        tableBody.innerHTML = bodyHTML;
-        const totalNextMonth = Object.values(nextMonthData).reduce((sum, val) => sum + val, 0);
-        let footHTML = '<tr><th scope="row" class="px-6 py-4">Total Mensuel</th>';
-        salesData.monthlyTotals.forEach(total => footHTML += `<td class="px-6 py-4 text-right">${formatCurrency(total)}</td>`);
-        footHTML += `<td class="px-6 py-4 text-right">${formatCurrency(totalNextMonth)}</td><td class="px-6 py-4 text-right text-lg">${formatCurrency(salesData.totalRevenue)}</td></tr>`;
-        tableFoot.innerHTML = footHTML;
-    }
-
-    function updateDashboard(categoryIndex = -1) {
-        activeCategoryIndex = categoryIndex;
-        let lineTitle, stackedTitle, revenue, bestMonth, topCategoryName;
-
-        if (categoryIndex === -1) {
-            const bestMonthValue = salesData.monthlyTotals[salesData.bestMonthIndex];
-            lineTitle = 'Évolution des Revenus Mensuels par Catégorie';
-            stackedTitle = 'Composition des Revenus Mensuels';
-            revenue = salesData.totalRevenue;
-            bestMonth = `${salesData.labels[salesData.bestMonthIndex].replace('.','')} (${formatCurrency(bestMonthValue)})`;
-            topCategoryName = salesData.categories[salesData.topCategoryIndex].name;
-            mainSalesChart.data.datasets = salesData.categories.map(cat => ({
-                label: cat.name,
-                data: cat.data,
-                borderColor: cat.color,
-                backgroundColor: 'transparent',
-                fill: false,
-                tension: 0.3,
-                borderWidth: 2
-            }));
-            stackedBarChart.data.datasets = salesData.categories.map(cat => ({
-                label: cat.name,
-                data: cat.data,
-                backgroundColor: cat.color,
-            }));
-        } else {
-            const category = salesData.categories[categoryIndex];
-            const maxMonthValue = Math.max(...category.data);
-            const bestMonthIndex = category.data.indexOf(maxMonthValue);
-            lineTitle = `Évolution: ${category.name}`;
-            stackedTitle = `Composition des Revenus (Focus: ${category.name})`;
-            revenue = category.total;
-            bestMonth = `${salesData.labels[bestMonthIndex].replace('.','')} (${formatCurrency(maxMonthValue)})`;
-            topCategoryName = category.name;
-            mainSalesChart.data.datasets = [{
-                label: category.name,
-                data: category.data,
-                borderColor: category.color,
-                backgroundColor: category.color.replace('rgb', 'rgba').replace(')', ', 0.1)'),
-                fill: true,
-                tension: 0.3,
-                borderWidth: 3
-            }];
-             stackedBarChart.data.datasets = salesData.categories.map((cat, index) => ({
-                label: cat.name,
-                data: cat.data,
-                backgroundColor: index === categoryIndex ? cat.color : cat.color.replace('rgb', 'rgba').replace(')', ', 0.2)'),
-            }));
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f0f2f5;
+            margin: 0;
+            padding: 40px;
+            color: #333;
+            line-height: 1.5;
         }
 
-        document.getElementById('main-chart-title').innerText = lineTitle;
-        document.getElementById('stacked-bar-title').innerText = stackedTitle;
-        document.getElementById('total-revenue').innerText = formatCurrency(revenue);
-        document.getElementById('best-month').innerText = bestMonth;
-        document.getElementById('top-category').innerText = topCategoryName;
+        .cv-container {
+            max-width: 950px;
+            margin: 0 auto;
+            background-color: white;
+            display: grid;
+            grid-template-columns: 300px 1fr; /* Colonne gauche fixe, droite flexible */
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            min-height: 1000px;
+        }
 
-        mainSalesChart.update();
-        stackedBarChart.update();
-    }
-    
-    function createCharts() {
-        mainSalesChart = new Chart(document.getElementById('mainSalesChart').getContext('2d'), {
-            type: 'line',
-            data: {
-                labels: salesData.labels,
-                datasets: []
-            },
-            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, padding: 15 } }, tooltip: { mode: 'index', intersect: false, callbacks: { label: (c) => `${c.dataset.label}: ${formatCurrency(c.raw)}` } } }, scales: { y: { ticks: { callback: (val) => formatCurrency(val).replace(',00', '') } } } }
-        });
+        /* --- COLONNE GAUCHE (SIDEBAR) --- */
+        .sidebar {
+            background-color: #2c3e50; /* Bleu foncé */
+            color: white;
+            padding: 30px;
+        }
 
-        categoryDonutChart = new Chart(document.getElementById('categoryDonutChart').getContext('2d'), {
-            type: 'doughnut',
-            data: { labels: salesData.categories.map(c => c.name), datasets: [{ data: salesData.categories.map(c => c.total), backgroundColor: salesData.categories.map(c => c.color), borderWidth: 2, borderColor: '#f9fafb' }] },
-            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, padding: 15 }, onClick: (e, legendItem) => { const clickedIndex = categoryDonutChart.data.labels.indexOf(legendItem.text); updateDashboard(activeCategoryIndex === clickedIndex ? -1 : clickedIndex); } }, tooltip: { callbacks: { label: (c) => `${c.label}: ${formatCurrency(c.raw)}` } } } }
-        });
+        .sidebar h3 {
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
 
-        stackedBarChart = new Chart(document.getElementById('stackedBarChart').getContext('2d'), {
-            type: 'bar',
-            data: {
-                labels: salesData.labels,
-                datasets: []
-            },
-            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { mode: 'index', intersect: false, callbacks: { label: (c) => `${c.dataset.label}: ${formatCurrency(c.raw)}` } } }, scales: { x: { stacked: true }, y: { stacked: true, ticks: { callback: (val) => formatCurrency(val).replace(',00', '') } } } }
-        });
-    }
+        .sidebar-section {
+            margin-bottom: 25px;
+            font-size: 0.9em;
+        }
 
-    window.onload = function() {
-        calculateTotals();
-        populateTable();
-        createCharts();
-        updateDashboard(-1);
-        document.getElementById('report-date').innerText = new Date().toLocaleDateString('fr-CA', { year: 'numeric', month: 'long', day: 'numeric' });
-    };
-</script>
+        .contact-item {
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .contact-item span {
+            margin-left: 10px;
+            word-break: break-all;
+        }
+
+        .skill-tag {
+            background-color: #34495e;
+            padding: 4px 8px;
+            border-radius: 4px;
+            display: inline-block;
+            margin-bottom: 5px;
+            font-size: 0.85em;
+        }
+
+        ul.sidebar-list {
+            list-style: none;
+            padding: 0;
+        }
+        
+        ul.sidebar-list li {
+            margin-bottom: 8px;
+        }
+
+        /* --- COLONNE DROITE (MAIN) --- */
+        .main-content {
+            padding: 40px;
+            background-color: #fff;
+        }
+
+        header {
+            margin-bottom: 30px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 20px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 2.5em;
+            color: #2c3e50;
+            line-height: 1.1;
+        }
+
+        h2.job-title-main {
+            margin-top: 10px;
+            font-size: 1.3em;
+            color: #3498db; /* Bleu clair */
+            font-weight: 500;
+        }
+
+        .main-section {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 1.4em;
+            color: #2c3e50;
+            border-left: 5px solid #3498db;
+            padding-left: 15px;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+        }
+
+        .experience-item, .education-item {
+            margin-bottom: 25px;
+        }
+
+        .exp-header, .edu-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 5px;
+        }
+
+        .exp-title {
+            font-weight: bold;
+            font-size: 1.1em;
+            color: #333;
+        }
+
+        .exp-company {
+            font-weight: 600;
+            color: #555;
+        }
+
+        .exp-date {
+            color: #7f8c8d;
+            font-size: 0.9em;
+            font-style: italic;
+            text-align: right;
+            min-width: 140px;
+        }
+
+        .exp-details {
+            margin-top: 5px;
+            padding-left: 18px;
+        }
+        
+        .exp-details li {
+            margin-bottom: 5px;
+            color: #444;
+        }
+
+        .education-item {
+            border-left: 2px solid #ecf0f1;
+            padding-left: 15px;
+        }
+
+        .edu-degree {
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .edu-school {
+            color: #555;
+        }
+
+        .equivalence-badge {
+            background-color: #e8f4f8;
+            color: #2980b9;
+            font-size: 0.75em;
+            padding: 2px 6px;
+            border-radius: 4px;
+            vertical-align: middle;
+            margin-left: 5px;
+            font-weight: bold;
+        }
+
+        /* --- RESPONSIVE POUR IMPRESSION --- */
+        @media print {
+            body { padding: 0; background-color: white; }
+            .cv-container { box-shadow: none; grid-template-columns: 250px 1fr; width: 100%; max-width: 100%; }
+            .sidebar { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            a { text-decoration: none; color: inherit; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="cv-container">
+    <aside class="sidebar">
+        <h3>Contact</h3>
+        <div class="sidebar-section">
+            <div class="contact-item">📍 <span>Lévis, Québec<br>G6W 8L9</span></div>
+            <div class="contact-item">📞 <span>418 929 6282</span></div>
+            <div class="contact-item">📧 <span>dev.guilbaud@gmail.com</span></div>
+        </div>
+
+        <h3>Compétences</h3>
+        <div class="sidebar-section">
+            <strong>ERP & Gestion</strong><br>
+            <span class="skill-tag">Odoo (Admin/Dev)</span><br>
+            
+            <div style="margin-top:10px"><strong>Développement</strong></div>
+            <span class="skill-tag">Python/Flask</span>
+            <span class="skill-tag">Node/Express</span>
+            <span class="skill-tag">PHP/Laravel</span>
+            <span class="skill-tag">HTML/CSS/JS</span>
+            
+            <div style="margin-top:10px"><strong>E-commerce</strong></div>
+            <span class="skill-tag">Shopify</span>
+            <span class="skill-tag">WooCommerce</span>
+        </div>
+
+        <h3>Statut</h3>
+        <div class="sidebar-section">
+            <ul class="sidebar-list">
+                <li>Permis de Travail (Valide 06/2026)</li>
+                <li>Candidat CSQ</li>
+                <li>Citoyen Français</li>
+            </ul>
+        </div>
+
+        <h3>Intérêts</h3>
+        <div class="sidebar-section">
+            <ul class="sidebar-list">
+                <li>Montage PC & Hardware</li>
+                <li>Veille IA</li>
+                <li>Motoneige</li>
+                <li>Motocross / VTT</li>
+            </ul>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header>
+            <h1>Julien GUILBAUD</h1>
+            <h2 class="job-title-main">Spécialiste en informatique</h2>
+            <p style="margin-top: 15px; color: #555;">
+                Spécialiste en informatique et développeur avec une double compétence technique (électronique et développement). Fort d'une expérience concrète en gestion de systèmes ERP, de projets e-commerce et en optimisation de processus via l'IA. Actuellement en poste à Lévis, je combine expertise technique et vision stratégique pour moderniser les outils numériques d'entreprise.
+            </p>
+        </header>
+
+        <section class="main-section">
+            <div class="section-title">Expérience Professionnelle</div>
+
+            <div class="experience-item">
+                <div class="exp-header">
+                    <div>
+                        <div class="exp-title">Spécialiste en informatique</div>
+                        <div class="exp-company">MicPerformance / MicPartsOnline — Lévis, QC</div>
+                    </div>
+                    <div class="exp-date">Juin 2024 – Présent</div>
+                </div>
+                <ul class="exp-details">
+                    <li><strong>Gestion de l'ERP Odoo :</strong> Maintenance quotidienne, support et développement d'améliorations pour optimiser les processus d'affaires.</li>
+                    <li><strong>Migration E-commerce :</strong> Pilotage de la migration complète de WordPress/WooCommerce vers Shopify (+2000 pages).</li>
+                    <li><strong>Stratégie TI :</strong> Élaboration de plans d'affaires pour l'intégration de l'IA.</li>
+                    <li>Support technique, tests logiciels et formation des utilisateurs.</li>
+                </ul>
+            </div>
+
+            <div class="experience-item">
+                <div class="exp-header">
+                    <div>
+                        <div class="exp-title">Développeur Freelance</div>
+                        <div class="exp-company">Auto Entrepreneur — France</div>
+                    </div>
+                    <div class="exp-date">Janv. 2024 – Avril 2024</div>
+                </div>
+                <ul class="exp-details">
+                    <li>Développement Fullstack Web et Mobile pour divers clients.</li>
+                </ul>
+            </div>
+
+            <div class="experience-item">
+                <div class="exp-header">
+                    <div>
+                        <div class="exp-title">Stagiaire – Service Péri-informatique</div>
+                        <div class="exp-company">CRCAM CHARENTE-PERIGORD — Bergerac</div>
+                    </div>
+                    <div class="exp-date">Août 2023 – Oct. 2023</div>
+                </div>
+                <ul class="exp-details">
+                    <li>Développement Web et participation aux projets du service informatique bancaire.</li>
+                </ul>
+            </div>
+
+            <div class="experience-item">
+                <div class="exp-header">
+                    <div>
+                        <div class="exp-title">Technicien de Maintenance (12 ans)</div>
+                        <div class="exp-company">Divers secteurs industriels — France</div>
+                    </div>
+                    <div class="exp-date">2010 – 2022</div>
+                </div>
+                <ul class="exp-details">
+                    <li>Parcours stable de 12 ans avant reconversion. Expertise en diagnostic de pannes et résolution de problèmes complexes (Soft skills transférables en TI).</li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="main-section">
+            <div class="section-title">Formation</div>
+
+            <div class="education-item">
+                <div class="exp-header">
+                    <div class="edu-degree">Titre Pro. Développeur Web & Mobile <span class="equivalence-badge">Équivalent AEC</span></div>
+                    <div class="exp-date">Nov. 2022 – Oct. 2023</div>
+                </div>
+                <div class="edu-school">École O'CLOCK — France</div>
+                <div style="font-size: 0.9em; color: #666;">Stack : PHP/Laravel, JS/React, SQL.</div>
+            </div>
+
+            <div class="education-item">
+                <div class="exp-header">
+                    <div class="edu-degree">CQP Technicien Électronicien Auto <span class="equivalence-badge">Niveau DEP</span></div>
+                    <div class="exp-date">Oct. 2009 – Oct. 2010</div>
+                </div>
+                <div class="edu-school">ANFA — France</div>
+            </div>
+
+            <div class="education-item">
+                <div class="exp-header">
+                    <div class="edu-degree">Baccalauréat Techno. Génie Électronique <span class="equivalence-badge">Équivalent DEC</span></div>
+                    <div class="exp-date">Sept. 2004 – Juil. 2007</div>
+                </div>
+                <div class="edu-school">EETAA 722 — France</div>
+            </div>
+        </section>
+    </main>
+</div>
+
 </body>
 </html>
-
-
