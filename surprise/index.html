@@ -4,92 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Surprise ! 🎉</title>
-    <style>
-        body {
-            margin: 0;
-            height: 100vh;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            background-color: #f8f9fa;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            text-align: center;
-            overflow: hidden; /* Empêche les barres de défilement pendant l'animation */
-        }
-        h1 {
-            color: #2c3e50;
-            font-size: 3rem;
-            margin-bottom: 20px;
-        }
-        .btn-festif {
-            padding: 15px 30px;
-            font-size: 1.2rem;
-            background-color: #e74c3c;
-            color: white;
-            border: none;
-            border-radius: 50px;
-            cursor: pointer;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-            transition: transform 0.2s, background-color 0.2s;
-        }
-        .btn-festif:hover {
-            background-color: #c0392b;
-            transform: scale(1.05);
-        }
-    </style>
+    <link rel="stylesheet" href="style.css">
     <!-- Importation de la bibliothèque via CDN -->
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
 </head>
 <body>
 
     <h1>Félicitations ! 🎉</h1>
-    <button class="btn-festif" onclick="lancerConfettis()">Encore plus de confettis !</button>
+    <button id="btn-confettis" class="btn-festif">Encore plus de confettis !</button>
 
-    <script>
-        // Configuration de l'explosion prolongée
-        function lancerConfettis() {
-            var duration = 3000; // L'animation dure 3 secondes
-            var end = Date.now() + duration;
-            var colors = ['#26ccff', '#a25afd', '#ff5e7e', '#88ff5a', '#fcff42', '#ffa62d', '#ff36ff']; // Définition hors boucle
-
-            (function frame() {
-                // Canon de gauche
-                confetti({
-                    particleCount: 15, // Augmenté pour plus d'impact
-                    angle: 60,
-                    spread: 55,
-                    origin: { x: 0 },
-                    colors: colors
-                });
-                
-                // Canon de droite
-                confetti({
-                    particleCount: 15, // Augmenté pour plus d'impact
-                    angle: 120,
-                    spread: 55,
-                    origin: { x: 1 },
-                    colors: colors
-                });
-
-                // NOUVEAU: Canon du centre
-                confetti({
-                    particleCount: 15, // Plus dense pour le centre
-                    angle: 90, // Tire vers le haut
-                    spread: 90, // Plus large
-                    origin: { x: 0.5 }, // Centre
-                    colors: colors
-                });
-
-                if (Date.now() < end) {
-                    requestAnimationFrame(frame);
-                }
-            }());
-        }
-
-        // Déclenchement automatique au chargement de la page
-        window.onload = lancerConfettis;
-    </script>
+    <script src="script.js"></script>
 
 </body>
 </html>
