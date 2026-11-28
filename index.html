@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>J.A.R.V.I.S. // Julien Guilbaud — Hub Projets</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <!-- Fond holographique interactif -->
+  <canvas id="hud-canvas" aria-hidden="true"></canvas>
+  <div class="scanlines" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+  <div id="cursor-reticle" class="cursor-reticle" aria-hidden="true"></div>
+
+  <!-- Séquence d'initialisation -->
+  <div id="boot-overlay" class="boot-overlay" role="status" aria-live="polite">
+    <div class="boot-frame">
+      <div class="boot-ring"></div>
+      <div class="boot-title">J.A.R.V.I.S. <span>MK-VII</span></div>
+      <div id="boot-log" class="boot-log"></div>
+      <div class="boot-bar">
+        <div id="boot-progress" class="boot-progress"></div>
+      </div>
+      <button type="button" id="btn-skip-boot" class="boot-skip">ESC / CLIQUER POUR PASSER</button>
+    </div>
+  </div>
+
+  <!-- Interface HUD principale -->
+  <div class="hud-shell">
+    <!-- Barre supérieure de télémétrie -->
+    <header class="hud-topbar">
+      <div class="topbar-left">
+        <span class="status-dot"></span>
+        <span class="brand-code">J.A.R.V.I.S. // GUILBAUD.OS</span>
+        <span class="divider">|</span>
+        <span class="sys-tag">LÉVIS, QC</span>
+      </div>
+
+      <div class="topbar-center">
+        <span class="telemetry-item">COORD <strong id="hud-coords">0000 : 0000</strong></span>
+        <span class="telemetry-item">UPTIME <strong id="hud-uptime">00:00:00</strong></span>
+        <span class="telemetry-item">HEURE <strong id="hud-clock">--:--:--</strong></span>
+      </div>
+
+      <div class="topbar-right">
+        <button type="button" id="btn-audio" class="hud-btn" aria-pressed="false" title="Activer les effets sonores HUD">
+          <span class="btn-led"></span>AUDIO: OFF
+        </button>
+        <button type="button" id="btn-theme" class="hud-btn" title="Basculer entre Cyan MK-VII et Ambre MK-85">
+          MODE: CYAN
+        </button>
+        <button type="button" id="btn-reboot" class="hud-btn" title="Relancer la séquence d'initialisation">
+          REBOOT
+        </button>
+      </div>
+    </header>
+
+    <!-- Section centrale : Réacteur Arc & Identité -->
+    <main class="hud-main">
+      <section class="hero-grid">
+        <!-- Panneau gauche : Statut J.A.R.V.I.S. -->
+        <aside class="hud-panel">
+          <div class="panel-header">
+            <span class="panel-code">SYS.DIAGNOSTICS</span>
+            <span class="panel-state">NOMINAL</span>
+          </div>
+
+          <div class="metric-list">
+            <div>
+              <div class="metric-label"><span>NOYAU HOLOGRAPHIQUE</span><strong id="val-core">98%</strong></div>
+              <div class="metric-bar"><span style="width: 98%"></span></div>
+            </div>
+            <div>
+              <div class="metric-label"><span>MODULES ACTIFS</span><strong>04 / 04</strong></div>
+              <div class="metric-bar"><span style="width: 100%"></span></div>
+            </div>
+            <div>
+              <div class="metric-label"><span>INTÉGRITÉ RÉSEAU</span><strong id="val-net">99.4%</strong></div>
+              <div class="metric-bar"><span style="width: 94%"></span></div>
+            </div>
+          </div>
+
+          <div class="voice-box">
+            <div class="voice-header">
+              <span>SYNTHÈSE VOCALE</span>
+              <div id="voice-bars" class="voice-bars" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+              </div>
+            </div>
+            <p id="jarvis-speech" class="jarvis-speech">
+              « Bonjour Julien. Tous les systèmes sont opérationnels. Sélectionnez un module ou saisissez une commande. »
+            </p>
+          </div>
+        </aside>
+
+        <!-- Centre : Réacteur Arc interactif -->
+        <div class="reactor-stage">
+          <button type="button" id="arc-reactor" class="arc-reactor" aria-label="Lancer un scan holographique">
+            <svg class="reactor-svg" viewBox="0 0 320 320" aria-hidden="true">
+              <defs>
+                <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="var(--hud-bright)" stop-opacity="0.95"/>
+                  <stop offset="45%" stop-color="var(--hud-accent)" stop-opacity="0.35"/>
+                  <stop offset="100%" stop-color="var(--hud-accent)" stop-opacity="0"/>
+                </radialGradient>
+              </defs>
+
+              <!-- Halo central -->
+              <circle cx="160" cy="160" r="145" fill="url(#coreGlow)"/>
+
+              <!-- Anneau extérieur gradué -->
+              <g class="ring ring-outer">
+                <circle cx="160" cy="160" r="146" fill="none" stroke="var(--hud-accent)" stroke-width="1.2" stroke-dasharray="4 8" opacity="0.55"/>
+                <circle cx="160" cy="160" r="136" fill="none" stroke="var(--hud-accent)" stroke-width="2.5" stroke-dasharray="60 28 24 28" opacity="0.8"/>
+              </g>
+
+              <!-- Anneau intermédiaire contre-rotatif -->
+              <g class="ring ring-mid">
+                <circle cx="160" cy="160" r="114" fill="none" stroke="var(--hud-accent)" stroke-width="1.5" stroke-dasharray="12 6 3 6" opacity="0.75"/>
+                <circle cx="160" cy="160" r="102" fill="none" stroke="var(--hud-bright)" stroke-width="4" stroke-dasharray="18 22" opacity="0.85"/>
+              </g>
+
+              <!-- Anneau intérieur -->
+              <g class="ring ring-inner">
+                <circle cx="160" cy="160" r="78" fill="none" stroke="var(--hud-accent)" stroke-width="2" stroke-dasharray="40 16" opacity="0.9"/>
+                <polygon points="160,96 215,192 105,192" fill="none" stroke="var(--hud-bright)" stroke-width="1.8" opacity="0.75"/>
+              </g>
+
+              <!-- Cœur énergétique -->
+              <circle cx="160" cy="160" r="46" fill="none" stroke="var(--hud-bright)" stroke-width="2.5"/>
+              <circle cx="160" cy="160" r="32" fill="var(--hud-accent)" opacity="0.22"/>
+              <circle cx="160" cy="160" r="18" fill="var(--hud-bright)" class="core-pulse"/>
+            </svg>
+
+            <div class="reactor-readout">
+              <span id="reactor-code" class="reactor-code">ARK-VII</span>
+              <span id="reactor-status" class="reactor-status">STANDBY</span>
+            </div>
+          </button>
+
+          <div>
+            <p class="hero-kicker">CENTRE DE COMMANDE PERSONNEL</p>
+            <h1 class="hero-title">JULIEN <span>GUILBAUD</span></h1>
+            <p class="hero-subtitle">Responsable TI &bull; Analyste-Développeur &bull; Projets Web &amp; CV</p>
+          </div>
+        </div>
+
+        <!-- Panneau droit : Terminal interactif -->
+        <aside class="hud-panel">
+          <div class="panel-header">
+            <span class="panel-code">CMD.TERMINAL</span>
+            <span class="panel-state">READY</span>
+          </div>
+
+          <div id="terminal-output" class="terminal-output" aria-live="polite">
+            <div class="term-line"><span class="term-prompt">&gt;</span> SYSTÈME PRÊT — 4 MODULES DÉTECTÉS</div>
+            <div class="term-line term-muted"><span class="term-prompt">&gt;</span> Tapez <code>help</code> ou appuyez sur <code>1</code>-<code>4</code></div>
+          </div>
+
+          <form id="terminal-form" class="terminal-form" autocomplete="off">
+            <label for="terminal-input" class="sr-only">Commande J.A.R.V.I.S.</label>
+            <span class="term-prompt">J.A.R.V.I.S.&gt;</span>
+            <input id="terminal-input" type="text" placeholder="help, scan, theme, open julien..." spellcheck="false">
+          </form>
+        </aside>
+      </section>
+
+      <!-- Barre de filtres des modules -->
+      <section class="modules-section" aria-label="Projets disponibles">
+        <div class="modules-header">
+          <div>
+            <span class="section-tag">INDEX // 04 MODULES</span>
+            <h2 class="section-heading">MODULES DÉPLOYÉS</h2>
+          </div>
+
+          <div class="filter-bar" role="tablist" aria-label="Filtrer les projets">
+            <button type="button" class="filter-btn is-active" data-filter="all" role="tab" aria-selected="true">TOUS [4]</button>
+            <button type="button" class="filter-btn" data-filter="cv" role="tab" aria-selected="false">CURRICULUM [3]</button>
+            <button type="button" class="filter-btn" data-filter="fun" role="tab" aria-selected="false">INTERACTIF [1]</button>
+          </div>
+        </div>
+
+        <!-- Grille des projets -->
+        <div class="projects-grid">
+          <!-- Projet 1 : CV Julien -->
+          <a href="./cv-julien/" class="project-card" data-category="cv" data-code="MOD-01" data-speech="Ouverture du dossier principal : CV de Julien Guilbaud, Responsable TI et Analyste-Développeur.">
+            <div class="card-beam" aria-hidden="true"></div>
+            <div class="card-top">
+              <span class="mod-id">MOD-01 // IDENTITY.CORE</span>
+              <span class="mod-shortcut">[1]</span>
+            </div>
+
+            <div class="card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                <rect x="3" y="4" width="18" height="16" rx="2"/>
+                <path d="M8 10h8M8 14h5"/>
+                <circle cx="17" cy="14" r="1.5"/>
+              </svg>
+            </div>
+
+            <h3 class="card-title">CV — Julien Guilbaud</h3>
+            <p class="card-desc">
+              Dossier professionnel complet : Responsable TI / Analyste-Développeur Odoo &amp; Web, migration e-commerce et stratégie IA.
+            </p>
+
+            <ul class="card-tags">
+              <li>Odoo ERP</li>
+              <li>Python / Node</li>
+              <li>Shopify</li>
+              <li>Print Ready</li>
+            </ul>
+
+            <div class="card-footer">
+              <span class="card-status"><span class="led-online"></span>ONLINE</span>
+              <span class="card-cta">INITIALISER &rarr;</span>
+            </div>
+          </a>
+
+          <!-- Projet 2 : CV Delphine V1 -->
+          <a href="./cv-delphine/" class="project-card" data-category="cv" data-code="MOD-02" data-speech="Ciblage du module Delphine V1 : profil visuel complet Préposée aux bénéficiaires avec export PDF.">
+            <div class="card-beam" aria-hidden="true"></div>
+            <div class="card-top">
+              <span class="mod-id">MOD-02 // DOSSIER.PAB-V1</span>
+              <span class="mod-shortcut">[2]</span>
+            </div>
+
+            <div class="card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                <circle cx="12" cy="8" r="4"/>
+                <path d="M4 20c1.8-4 14.2-4 16 0"/>
+              </svg>
+            </div>
+
+            <h3 class="card-title">CV — Delphine Haensel (V1)</h3>
+            <p class="card-desc">
+              Version visuelle complète orientée Préposée aux bénéficiaires, avec portrait intégré, chronologie et export PDF direct.
+            </p>
+
+            <ul class="card-tags">
+              <li>Portrait intégré</li>
+              <li>PAB / Santé</li>
+              <li>Export PDF</li>
+            </ul>
+
+            <div class="card-footer">
+              <span class="card-status"><span class="led-online"></span>ONLINE</span>
+              <span class="card-cta">INITIALISER &rarr;</span>
+            </div>
+          </a>
+
+          <!-- Projet 3 : CV Delphine V2 -->
+          <a href="./cv-delphineV2/" class="project-card" data-category="cv" data-code="MOD-03" data-speech="Ciblage du module Delphine V2 : version administrative calibrée 1 page selon les normes du Québec.">
+            <div class="card-beam" aria-hidden="true"></div>
+            <div class="card-top">
+              <span class="mod-id">MOD-03 // DOSSIER.ADMIN-V2</span>
+              <span class="mod-shortcut">[3]</span>
+            </div>
+
+            <div class="card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+                <line x1="8" y1="13" x2="16" y2="13"/>
+                <line x1="8" y1="17" x2="13" y2="17"/>
+              </svg>
+            </div>
+
+            <h3 class="card-title">CV — Delphine Haensel (V2)</h3>
+            <p class="card-desc">
+              Édition Agente / Adjointe administrative calibrée au format Lettre 1 page selon les normes québécoises, sans photo.
+            </p>
+
+            <ul class="card-tags">
+              <li>Norme Québec</li>
+              <li>1 Page Lettre</li>
+              <li>Administratif</li>
+            </ul>
+
+            <div class="card-footer">
+              <span class="card-status"><span class="led-online"></span>ONLINE</span>
+              <span class="card-cta">INITIALISER &rarr;</span>
+            </div>
+          </a>
+
+          <!-- Projet 4 : Surprise -->
+          <a href="./surprise/" class="project-card" data-category="fun" data-code="MOD-04" data-speech="Alerte festive détectée : protocole Surprise armé avec triple canon à confettis haute densité.">
+            <div class="card-beam" aria-hidden="true"></div>
+            <div class="card-top">
+              <span class="mod-id">MOD-04 // PARTY.PROTOCOL</span>
+              <span class="mod-shortcut">[4]</span>
+            </div>
+
+            <div class="card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                <polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.8 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/>
+              </svg>
+            </div>
+
+            <h3 class="card-title">Protocole Surprise</h3>
+            <p class="card-desc">
+              Module célébration interactif déclenchant une salve prolongée de confettis via trois canons synchronisés.
+            </p>
+
+            <ul class="card-tags">
+              <li>Canvas Confetti</li>
+              <li>Triple Canon</li>
+              <li>Interactif</li>
+            </ul>
+
+            <div class="card-footer">
+              <span class="card-status"><span class="led-online"></span>ARMED</span>
+              <span class="card-cta">DÉCLENCHER &rarr;</span>
+            </div>
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <!-- Pied de page HUD -->
+    <footer class="hud-footer">
+      <span>STARK-INSPIRED INTERFACE // JULIENGUILBAUD.GITHUB.IO</span>
+      <span>RACCOURCIS : <strong>[1-4]</strong> OUVRIR MODULE &bull; <strong>[S]</strong> SCAN &bull; <strong>[T]</strong> THÈME</span>
+    </footer>
+  </div>
+</body>
+</html>
